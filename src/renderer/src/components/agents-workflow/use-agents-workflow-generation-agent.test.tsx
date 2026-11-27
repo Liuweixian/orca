@@ -54,7 +54,7 @@ describe('useAgentsWorkflowGenerationAgent', () => {
   // Why: the dialog lets the user pick the designer, and generation takes the same channel the
   // workflow's nodes take, so every agent this host can run is offered.
   it('offers every agent this host can run as the generator', () => {
-    useAppStore.setState({ localDetectedAgentIdsByContext: { host: ['claude', 'gemini'] } })
+    useAppStore.setState({ localDetectedAgentIdsByContext: { host: ['claude', 'antigravity'] } })
 
     const { result } = renderHook(() =>
       useAgentsWorkflowGenerationAgent(
@@ -66,7 +66,7 @@ describe('useAgentsWorkflowGenerationAgent', () => {
       )
     )
 
-    expect(result.current.agentIds).toEqual(['claude', 'gemini'])
+    expect(result.current.agentIds).toEqual(['claude', 'antigravity'])
   })
 })
 

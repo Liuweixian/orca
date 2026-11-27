@@ -19,12 +19,12 @@ type Node = {
   kind: 'agent'
   title: string
   position: { x: number; y: number }
-  agentId: 'gemini' | 'aider'
+  agentId: 'antigravity' | 'aider'
   prompt: { source: string; bindings: Record<string, never> }
   terminal: boolean
 }
 
-function node(agentId: Node['agentId'] = 'gemini'): Node {
+function node(agentId: Node['agentId'] = 'antigravity'): Node {
   return {
     id: 'agent-1',
     kind: 'agent',
@@ -70,7 +70,7 @@ describe('WorkflowTranscriptTurnRunner', () => {
     const readTurn = vi.fn(async () => ({
       ok: true as const,
       content: 'the answer',
-      sessionPath: '/home/.gemini/session-1.json'
+      sessionPath: '/home/.antigravity/session-1.json'
     }))
     const runner = new WorkflowTranscriptTurnRunner(asRuntime(rig), readTurn)
 
@@ -89,11 +89,11 @@ describe('WorkflowTranscriptTurnRunner', () => {
     // Nothing is appended: the whole point of this channel is leaving the prompt alone.
     expect(rig.launchAgentTerminal).toHaveBeenCalledWith(
       'id:workspace-1',
-      expect.objectContaining({ agent: 'gemini', prompt: 'review the diff' })
+      expect.objectContaining({ agent: 'antigravity', prompt: 'review the diff' })
     )
     expect(readTurn).toHaveBeenCalledWith(
       expect.objectContaining({
-        agent: 'gemini',
+        agent: 'antigravity',
         workspacePath: '/repo/worktree',
         prompt: 'review the diff'
       })

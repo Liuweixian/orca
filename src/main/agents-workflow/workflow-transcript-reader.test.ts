@@ -18,13 +18,13 @@ function session(overrides: Partial<AiVaultSession> = {}): AiVaultSession {
   return {
     id: 'session-1',
     executionHostId: 'local',
-    agent: 'gemini',
+    agent: 'antigravity',
     sessionId: 'session-1',
     title: 'Workflow',
     cwd: '/repo/worktree',
     branch: null,
     model: null,
-    filePath: '/home/.gemini/session-1.json',
+    filePath: '/home/.antigravity/session-1.json',
     codexHome: null,
     createdAt: '2026-10-20T10:00:00.000Z',
     updatedAt: '2026-10-20T10:00:05.000Z',
@@ -78,7 +78,7 @@ describe('readWorkflowTranscriptTurn', () => {
 
     await expect(
       readWorkflowTranscriptTurn({
-        agent: 'gemini',
+        agent: 'antigravity',
         workspacePath: '/repo/worktree',
         prompt: 'review the diff',
         startedAt: STARTED_AT
@@ -108,7 +108,7 @@ describe('readWorkflowTranscriptTurn', () => {
 
     await expect(
       readWorkflowTranscriptTurn({
-        agent: 'gemini',
+        agent: 'antigravity',
         workspacePath: '/repo/worktree',
         prompt: 'review the diff',
         startedAt: STARTED_AT
@@ -123,7 +123,7 @@ describe('readWorkflowTranscriptTurn', () => {
 
     await expect(
       readWorkflowTranscriptTurn({
-        agent: 'gemini',
+        agent: 'antigravity',
         workspacePath: '/repo/worktree',
         prompt: 'review the diff',
         startedAt: STARTED_AT
@@ -145,7 +145,7 @@ describe('readWorkflowTranscriptTurn', () => {
 
     await expect(
       readWorkflowTranscriptTurn({
-        agent: 'gemini',
+        agent: 'antigravity',
         workspacePath: '/repo/worktree',
         prompt: 'review the diff',
         startedAt: STARTED_AT
@@ -168,7 +168,7 @@ describe('readWorkflowTranscriptTurn', () => {
 
     await expect(
       readWorkflowTranscriptTurn({
-        agent: 'gemini',
+        agent: 'antigravity',
         workspacePath: '/repo/worktree',
         prompt: 'Read the diff first, then review it.',
         startedAt: STARTED_AT
@@ -186,7 +186,7 @@ describe('readWorkflowTranscriptTurn', () => {
 
     await expect(
       readWorkflowTranscriptTurn({
-        agent: 'gemini',
+        agent: 'antigravity',
         workspacePath: '/repo/worktree',
         prompt: 'review the diff',
         startedAt: STARTED_AT
@@ -204,7 +204,7 @@ describe('readWorkflowTranscriptTurn', () => {
 
     await expect(
       readWorkflowTranscriptTurn({
-        agent: 'gemini',
+        agent: 'antigravity',
         workspacePath: '/repo/worktree',
         prompt: 'review the diff',
         startedAt: STARTED_AT
@@ -224,7 +224,7 @@ describe('readWorkflowTranscriptTurn', () => {
 
     await expect(
       readWorkflowTranscriptTurn({
-        agent: 'gemini',
+        agent: 'antigravity',
         workspacePath: '/repo/worktree',
         prompt: 'review the diff',
         startedAt: STARTED_AT
@@ -254,7 +254,7 @@ describe('readWorkflowTranscriptTurn', () => {
 
     await expect(
       readWorkflowTranscriptTurn({
-        agent: 'gemini',
+        agent: 'antigravity',
         workspacePath: '/repo/worktree',
         prompt: 'review the diff',
         startedAt: STARTED_AT,
@@ -269,7 +269,7 @@ describe('readWorkflowTranscriptTurn', () => {
 
     await expect(
       readWorkflowTranscriptTurn({
-        agent: 'gemini',
+        agent: 'antigravity',
         workspacePath: '/repo/worktree',
         prompt: 'review the diff',
         startedAt: STARTED_AT

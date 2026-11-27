@@ -58,7 +58,7 @@ export const AGENTS_WORKFLOW_AGENT_CHANNEL_PLANS = {
     fileHandoff: true
   },
   codebuddy: {
-    channels: ['transcript', 'file', 'snapshot'],
+    channels: ['protocol', 'transcript', 'file', 'snapshot'],
     transcriptSource: 'codebuddy',
     fileHandoff: true
   },
@@ -88,7 +88,7 @@ export const AGENTS_WORKFLOW_AGENT_CHANNEL_PLANS = {
     fileHandoff: true
   },
   'mimo-code': {
-    channels: ['file', 'snapshot'],
+    channels: ['protocol', 'file', 'snapshot'],
     fileHandoff: true
   },
   pi: {
@@ -112,11 +112,6 @@ export const AGENTS_WORKFLOW_AGENT_CHANNEL_PLANS = {
     channels: ['file', 'snapshot'],
     fileHandoff: true
   },
-  gemini: {
-    channels: ['transcript', 'file', 'snapshot'],
-    transcriptSource: 'gemini',
-    fileHandoff: true
-  },
   antigravity: {
     channels: ['protocol', 'transcript', 'file', 'snapshot'],
     transcriptSource: 'antigravity',
@@ -127,7 +122,7 @@ export const AGENTS_WORKFLOW_AGENT_CHANNEL_PLANS = {
     fileHandoff: true
   },
   goose: {
-    channels: ['file', 'snapshot'],
+    channels: ['protocol', 'file', 'snapshot'],
     fileHandoff: true
   },
   amp: {
@@ -135,11 +130,11 @@ export const AGENTS_WORKFLOW_AGENT_CHANNEL_PLANS = {
     fileHandoff: true
   },
   kilo: {
-    channels: ['file', 'snapshot'],
+    channels: ['protocol', 'file', 'snapshot'],
     fileHandoff: true
   },
   kiro: {
-    channels: ['transcript', 'file', 'snapshot'],
+    channels: ['protocol', 'transcript', 'file', 'snapshot'],
     transcriptSource: 'kiro',
     fileHandoff: true
   },
@@ -148,11 +143,11 @@ export const AGENTS_WORKFLOW_AGENT_CHANNEL_PLANS = {
     fileHandoff: true
   },
   aug: {
-    channels: ['file', 'snapshot'],
+    channels: ['protocol', 'file', 'snapshot'],
     fileHandoff: true
   },
   cline: {
-    channels: ['transcript', 'file', 'snapshot'],
+    channels: ['protocol', 'transcript', 'file', 'snapshot'],
     transcriptSource: 'cline',
     fileHandoff: true
   },
@@ -178,7 +173,7 @@ export const AGENTS_WORKFLOW_AGENT_CHANNEL_PLANS = {
     fileHandoff: true
   },
   droid: {
-    channels: ['transcript', 'file', 'snapshot'],
+    channels: ['protocol', 'transcript', 'file', 'snapshot'],
     transcriptSource: 'droid',
     fileHandoff: true
   },
@@ -192,7 +187,7 @@ export const AGENTS_WORKFLOW_AGENT_CHANNEL_PLANS = {
     fileHandoff: true
   },
   'qwen-code': {
-    channels: ['file', 'snapshot'],
+    channels: ['protocol', 'file', 'snapshot'],
     fileHandoff: true
   },
   rovo: {
@@ -221,7 +216,7 @@ export const AGENTS_WORKFLOW_AGENT_CHANNEL_PLANS = {
     fileHandoff: true
   },
   devin: {
-    channels: ['transcript', 'file', 'snapshot'],
+    channels: ['protocol', 'transcript', 'file', 'snapshot'],
     transcriptSource: 'devin',
     fileHandoff: true
   },

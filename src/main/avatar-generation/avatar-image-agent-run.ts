@@ -59,6 +59,7 @@ const ANTIGRAVITY_IMAGE_STEER =
 function agentArgs(agent: AvatarImageAgent, cwd: string, prompt: string): string[] {
   if (agent === 'codex') {
     // Read-only: the image tool saves under CODEX_HOME by itself; the run needs no shell or writes.
+    // Low effort makes the same picture about a fifth faster than a high default.
     return [
       'exec',
       '--json',
@@ -66,6 +67,8 @@ function agentArgs(agent: AvatarImageAgent, cwd: string, prompt: string): string
       '--ephemeral',
       '-s',
       'read-only',
+      '-c',
+      'model_reasoning_effort="low"',
       '-C',
       cwd,
       '-'
@@ -94,6 +97,9 @@ function agentArgs(agent: AvatarImageAgent, cwd: string, prompt: string): string
     '--allow',
     'image_gen',
     '--disable-web-search',
+    // Low effort makes the same picture about a fifth faster.
+    '--reasoning-effort',
+    'low',
     '--output-format',
     'streaming-json',
     '--cwd',
@@ -319,9 +325,8 @@ export async function runAvatarImageAgent(input: {
     if (exit.code !== 0) {
       return { ok: false, error: classifyAvatarAgentFailure(errorText) }
     }
-    // A clean exit with no image: the agent declined, often for a real person or a brand.
     if (/\bREFUSED\b/.test(agentReplyText(exit.stdout))) {
-      return { ok: false, error: 'real-person' }
+      return { ok: false, error: 'no-image' }
     }
     const failure = classifyAvatarAgentFailure(errorText)
     return { ok: false, error: failure === 'failed' ? 'no-image' : failure }

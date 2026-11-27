@@ -111,8 +111,8 @@ describe('generateAgentsWorkflowDraft', () => {
         runner,
         workspaceId: 'workspace-1',
         workspacePath: '/tmp/workspace-1',
-        agentId: 'gemini',
-        agentIds: ['gemini'],
+        agentId: 'antigravity',
+        agentIds: ['antigravity'],
         request: 'Review my changes'
       })
     ).rejects.toThrow(/without writing the workflow output\. \(output_contract_missing\)/)

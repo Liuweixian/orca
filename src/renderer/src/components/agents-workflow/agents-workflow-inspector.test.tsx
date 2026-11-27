@@ -25,10 +25,10 @@ function channel(
   } = {}
 ): AgentsWorkflowAgentChannelView {
   return {
-    agent: 'gemini',
+    agent: 'antigravity',
     plan: {
       channels: overrides.channels ?? ['transcript', 'file', 'snapshot'],
-      transcriptSource: 'gemini',
+      transcriptSource: 'antigravity',
       fileHandoff: true
     },
     settlement: overrides.settlement ?? 'idle-stable'
@@ -38,7 +38,7 @@ function channel(
 function renderInspector(agentChannel: AgentsWorkflowAgentChannelView | null) {
   return render(
     <AgentsWorkflowInspector
-      node={agentNode('gemini')}
+      node={agentNode('antigravity')}
       terminal={false}
       issues={[]}
       agentChannel={agentChannel}
@@ -71,7 +71,7 @@ describe('AgentsWorkflowInspector channel hint', () => {
   it('does not claim a file for a node that only feeds the end node', () => {
     render(
       <AgentsWorkflowInspector
-        node={agentNode('gemini')}
+        node={agentNode('antigravity')}
         terminal
         issues={[]}
         agentChannel={channel({ channels: ['file', 'snapshot'] })}

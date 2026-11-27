@@ -177,7 +177,7 @@ describe('agents workflow execution adapter', () => {
       runId: 'run-1',
       workspaceId: 'workspace-1',
       workspacePath: '/repo',
-      node: node('gemini'),
+      node: node('antigravity'),
       prompt: 'work'
     })
 
@@ -201,7 +201,7 @@ describe('agents workflow execution adapter', () => {
       runId: 'run-1',
       workspaceId: 'workspace-1',
       workspacePath: '/repo',
-      node: node('gemini'),
+      node: node('antigravity'),
       prompt: 'work'
     })
 
@@ -224,7 +224,7 @@ describe('agents workflow execution adapter', () => {
       runId: 'run-1',
       workspaceId: 'workspace-1',
       workspacePath: '/repo',
-      node: node('gemini'),
+      node: node('antigravity'),
       prompt: 'work'
     })
 
