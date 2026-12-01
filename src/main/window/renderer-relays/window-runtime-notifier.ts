@@ -238,6 +238,6 @@ export function createWindowRuntimeNotifier({
       send('runtime:browserRemoteViewersChanged', { browserPageId, hasRemoteViewers }),
     clientHostedBrowserRowsChanged: (event) =>
       send('runtime:clientHostedBrowserRowsChanged', event),
-    claudeAccountSelected: (change) => send('claudeAccounts:selectedElsewhere', change)
+    accountSelectedElsewhere: (agent, change) => send(`${agent}Accounts:selectedElsewhere`, change)
   }
 }
