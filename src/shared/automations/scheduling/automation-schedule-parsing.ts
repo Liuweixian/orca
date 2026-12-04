@@ -4,6 +4,7 @@ import {
   formatScheduleRefusal,
   type AutomationScheduleRefusalHints
 } from './automation-schedule-refusal'
+import { canonicalAutomationSchedule } from './automation-schedule-canonical-form'
 
 import { isClipboardTextByteLengthOverLimit } from '../../clipboard/clipboard-text'
 import {
@@ -62,7 +63,11 @@ const NO_OP_RRULE_PARTS = new Set([
 ])
 
 function parseRrule(rrule: string): ParsedRrule {
-  const { entries, ignoredPart: rejectedPart } = readRruleEntries(rrule)
+  // Why canonicalize first: stored rules are already uppercase, but a legacy or hand-written
+  // lowercase value would otherwise read as an unsupported frequency.
+  const { entries, ignoredPart: rejectedPart } = readRruleEntries(
+    canonicalAutomationSchedule(rrule)
+  )
   let ignoredPart = rejectedPart
   const freq = entries.get('FREQ')
   if (freq !== 'HOURLY' && freq !== 'DAILY' && freq !== 'WEEKLY') {

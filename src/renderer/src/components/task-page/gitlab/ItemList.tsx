@@ -1,4 +1,6 @@
 import { RailPageScroll } from '@/components/rail-page/RailPage'
+import { cn } from '@/lib/class-names'
+import { LIST_TABLE_SPAN_TRACKS_CLASS } from '@/lib/list-interaction/list-table-layout'
 import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
@@ -6,7 +8,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip
 import { Button } from '@/components/ui/button'
 import { ArrowRight, ExternalLink, ScanEye } from 'lucide-react'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
-import { cn } from '@/lib/class-names'
+
 export function TaskPageGitLabItemList({
   model
 }: {
@@ -47,7 +49,10 @@ export function TaskPageGitLabItemList({
             }).map((_, i) => (
               <div
                 key={i}
-                className="grid w-full gap-3 rail-page-row-gutter py-2 grid-cols-[80px_minmax(0,3fr)_150px_110px_76px]"
+                className={cn(
+                  'grid gap-3 rail-page-row-gutter py-2 grid-cols-[80px_minmax(0,3fr)_120px_110px_50px]',
+                  LIST_TABLE_SPAN_TRACKS_CLASS
+                )}
               >
                 <div className="h-4 w-16 animate-pulse rounded bg-muted/70" />
                 <div>
@@ -88,7 +93,8 @@ export function TaskPageGitLabItemList({
                 }
               }}
               className={cn(
-                'grid w-full cursor-pointer gap-3 rail-page-row-gutter py-2 text-left grid-cols-[80px_minmax(0,3fr)_150px_110px_76px] hover:bg-muted/50',
+                'grid cursor-pointer gap-3 rail-page-row-gutter py-2 text-left grid-cols-[80px_minmax(0,3fr)_120px_110px_50px] hover:bg-muted/50',
+                LIST_TABLE_SPAN_TRACKS_CLASS,
                 item.type === 'mr' &&
                   item.reviewDecision === 'approved' &&
                   'bg-status-success-background'
