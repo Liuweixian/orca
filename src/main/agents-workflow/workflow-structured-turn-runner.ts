@@ -303,6 +303,8 @@ export function createWorkflowStructuredTurnRunner(
       },
       caller,
       envelope: create.envelope,
+      // Why owner: a workflow runs in the workspace's own list, so its chat tab is the owner's.
+      person: 'owner',
       worktree: create.worktree,
       agent: create.agent,
       activate: false

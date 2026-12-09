@@ -30,6 +30,7 @@ import { computerUseErrorRecoveryData } from '../../../../shared/computer/comput
 import { COMPUTER_ERROR_CODES } from '../../../../shared/computer/computer-use-runtime-types'
 import { TerminalSplitOutcomeError } from '../../../../shared/workspace-layout/terminal-topology/terminal-split-outcome'
 import { WslHostWindowsDriveRefusalError } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
+import { StructuredSessionTeardownRefusedError } from '../../../../shared/worktree/removal/structured-session-teardown-refusal'
 import { wslDistroHoldRpcFailure } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
 import { LINEAR_ERROR_CODES } from '../../../../shared/linear/agent-access'
 import { ARTIFACT_SHARING_DISABLED_CODE } from '../../../../shared/artifacts/artifact-sharing-gate'
@@ -51,11 +52,7 @@ import {
 import { PLUGIN_CLI_ERROR_CODES } from '../../../../shared/plugins/approval/plugin-cli-approval'
 import { GIT_DIFF_TOO_LARGE_CODE } from '../../../../shared/git/diff/git-diff-transport-budget'
 import { AUTOMATION_OWNER_CONFLICT_CODES } from '../../../../shared/automations/ownership/automation-owner-conflict'
-import {
-  AGENTS_WORKFLOW_DEFINITION_INVALID,
-  AGENTS_WORKFLOW_REVISION_CONFLICT,
-  AGENTS_WORKFLOW_RUN_CONFLICT
-} from '../../../../shared/agents-workflow-errors'
+import { AGENTS_WORKFLOW_PASSTHROUGH_CODES } from '../../../../shared/agents-workflow-errors'
 import { ARCHIVE_HOOK_FAILED_REMOVAL_CODE } from '../../../../shared/worktree/removal/archive-hook-removal-gate'
 import { NESTED_WORKER_DEPTH_EXCEEDED_CODE } from '../../../../shared/orchestration/workers/nested-worker-depth'
 import { PROJECT_RUNTIME_REPAIR_REQUIRED_CODE } from '../../../../shared/execution-host/project-runtime-repair-message'
@@ -94,9 +91,7 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   ...RECIPE_VM_REFUSAL_CODES,
   WORKTREE_CREATE_COLLISION_CODE,
   WORKTREE_CREATE_EXACT_NAME_TAKEN_CODE,
-  AGENTS_WORKFLOW_REVISION_CONFLICT,
-  AGENTS_WORKFLOW_RUN_CONFLICT,
-  AGENTS_WORKFLOW_DEFINITION_INVALID,
+  ...AGENTS_WORKFLOW_PASSTHROUGH_CODES,
   AGENT_LAUNCH_SURFACE_UNAVAILABLE_CODE,
   'worktree_id_requires_full_path',
   // A workspace selector's choices ride in data; a plain Error('selector_ambiguous') keeps the bare code.
@@ -119,6 +114,8 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   'terminal_unsupported_for_agent_session',
   'recipient_ambiguous',
   'recipient_run_mismatch',
+  'recipient_unreachable',
+  'recipient_busy',
   'dispatch_inactive',
   // Names the send that reaches the sender instead.
   'bot_reply_not_yours',
@@ -216,6 +213,7 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
     error instanceof TerminalSplitOutcomeError ||
     error instanceof SparsePresetValidationError ||
     error instanceof WslHostWindowsDriveRefusalError ||
+    error instanceof StructuredSessionTeardownRefusedError ||
     error instanceof BotSessionRefusedError ||
     error instanceof BotFailureError
   ) {
@@ -299,12 +297,8 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
 
 /** An orchestration refusal keeps its own data, effectsApplied above all, whatever code it maps to. */
 function orchestrationErrorData(error: unknown): object | undefined {
-  return error instanceof OrchestrationError &&
-    typeof error.data === 'object' &&
-    error.data !== null &&
-    !Array.isArray(error.data)
-    ? error.data
-    : undefined
+  const data = error instanceof OrchestrationError ? error.data : undefined
+  return data && typeof data === 'object' && !Array.isArray(data) ? data : undefined
 }
 
 /** Map agent-session refusals before generic code passthrough; preserve released clients' exact code/message and add ignored details only in data. */

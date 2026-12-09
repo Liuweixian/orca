@@ -4,14 +4,13 @@ import {
   skipsLinuxOrcaCliRename
 } from '../../cli/orca-cli-command-name'
 import type { TuiAgentConfig, TuiAgentConfigSource } from './tui-agent-config-types'
+import { MINIMAX_CODE_SUBCOMMANDS } from '../../agent-status/process/minimax-code-non-interactive-command'
 
-function resolveTuiAgentConfig(source: TuiAgentConfigSource): TuiAgentConfig {
-  return {
-    ...source,
-    launchCmd: source.launchCmd ?? source.detectCmd,
-    expectedProcess: source.expectedProcess ?? source.detectCmd
-  }
-}
+const resolveTuiAgentConfig = (source: TuiAgentConfigSource): TuiAgentConfig => ({
+  ...source,
+  launchCmd: source.launchCmd ?? source.detectCmd,
+  expectedProcess: source.expectedProcess ?? source.detectCmd
+})
 
 const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   claude: {
@@ -56,17 +55,13 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     detectCmdAliases: ['cbc'],
     promptInjectionMode: 'argv'
   },
-  codely: {
-    // Why: Tuanjie's Codely CLI is a Gemini CLI fork sharing its `--prompt-interactive` contract.
-    detectCmd: 'codely',
-    promptInjectionMode: 'flag-prompt-interactive',
-    // Why: the default quiet-window anchor latches onto the SPAWN SHELL's own
-    // DECSET 2004 and can fire inside the boot gap before the TUI mounts; the
-    // Gemini-CLI family discards stdin that arrives before its composer, so a
-    // premature paste loses the draft with no error. The composer's own
-    // bracketed-paste enable plus its reverse-video cursor is the mount proof.
-    draftPasteReadySignal: 'codely-composer-cursor-after-bracketed-paste'
-  },
+  // Why: Tuanjie's Codely CLI is a Gemini CLI fork sharing its `--prompt-interactive` contract.
+  // Why: the default quiet-window anchor latches onto the SPAWN SHELL's own DECSET 2004 and can
+  // fire inside the boot gap before the TUI mounts; the Gemini-CLI family discards stdin that
+  // arrives before its composer, so a premature paste loses the draft with no error. The
+  // composer's own bracketed-paste enable plus its reverse-video cursor is the mount proof.
+  // prettier-ignore
+  codely: { detectCmd: 'codely', promptInjectionMode: 'flag-prompt-interactive', draftPasteReadySignal: 'codely-composer-cursor-after-bracketed-paste' },
   openclaude: {
     detectCmd: 'openclaude',
     promptInjectionMode: 'argv',
@@ -75,6 +70,8 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   codex: {
     detectCmd: 'codex',
     promptInjectionMode: 'argv',
+    // Why: without it clap reads `- [ ] …`/`-zz` as flags, `exec`/`help` as subcommands, and a trailing `--image` takes the prompt.
+    argvPromptSeparator: '--',
     windowsInputRecordPasteNewline: 'alt-enter',
     preflightTrust: 'codex',
     draftPasteReadySignal: 'codex-composer-prompt',
@@ -138,11 +135,16 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     // Mirror OpenCode’s cursor gate by parity; MiMo startup has not been separately validated.
     draftPasteReadySignal: 'render-cursor-after-bracketed-paste'
   },
+  // Why: the CLI sets process.title to minimax-code; `--` keeps multi-word prompts positional, but a bare subcommand name still dispatches.
+  // prettier-ignore
+  'minimax-code': { detectCmd: 'mcode', expectedProcess: 'minimax-code', promptInjectionMode: 'argv', argvPromptSeparator: '--', argvReservedPrompts: MINIMAX_CODE_SUBCOMMANDS },
   pi: {
     detectCmd: 'pi',
     promptInjectionMode: 'argv',
     // Pi has no prefill flag; the managed extension seeds env to avoid its long startup paste race.
     draftPromptEnvVar: 'ORCA_PI_PREFILL',
+    // Why: until startup finishes, Pi puts a submitted prompt back in its editor, so an early Enter left the dispatch unsent (#54065).
+    submitRetryBudgetMs: 20_000,
     // Why: Pi decodes CSI-u; Esc+CR submits after tool subprocesses reset live KKP state (#9703).
     windowsShiftEnterEncoding: 'csi-u'
   },
@@ -174,6 +176,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     promptInjectionMode: 'flag-prompt-interactive',
     preflightTrust: 'qoder-cn'
   },
+  gemini: { detectCmd: 'gemini', promptInjectionMode: 'flag-prompt-interactive' },
   antigravity: {
     detectCmd: 'agy',
     promptInjectionMode: 'flag-prompt-interactive',
@@ -186,10 +189,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     submitLineSettleMsPerLine: 45,
     suppressOscColorQueryReplies: true
   },
-  aider: {
-    detectCmd: 'aider',
-    promptInjectionMode: 'stdin-after-start'
-  },
+  aider: { detectCmd: 'aider', promptInjectionMode: 'stdin-after-start' },
   goose: {
     detectCmd: 'goose',
     promptInjectionMode: 'stdin-after-start'
@@ -284,17 +284,17 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     // Why: Hermes delivers the prompt via its startup-query contract, submitting only after the composer is ready.
     promptInjectionMode: 'hermes-query'
   },
-  openclaw: {
-    detectCmd: 'openclaw',
-    promptInjectionMode: 'stdin-after-start'
-  },
+  // prettier-ignore
+  openclaw: { detectCmd: 'openclaw', promptInjectionMode: 'stdin-after-start' },
   copilot: {
     detectCmd: 'copilot',
     // Why: `--prompt` exits on completion (kills the hosted session); `-i/--interactive` keeps it interactive.
     promptInjectionMode: 'flag-interactive',
     // Why: first-launch trust menu swallows the bracketed paste; pre-write trust so it skips (see agent-trust-presets.ts).
     preflightTrust: 'copilot',
-    draftPasteReadySignal: 'copilot-composer-prompt'
+    draftPasteReadySignal: 'copilot-composer-prompt',
+    // Why: org-managed Copilot accounts reject early Enter while policy loads, holding [Paste #1 - N lines] (#44248).
+    submitRetryBudgetMs: 15_000
   },
   grok: {
     detectCmd: 'grok',
@@ -343,7 +343,10 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   // prettier-ignore
   devin: { detectCmd: 'devin', promptInjectionMode: 'argv', argvPromptSeparator: '--' },
   // prettier-ignore
-  jcode: { detectCmd: 'jcode', launchCmd: 'jcode', expectedProcess: 'jcode', promptInjectionMode: 'stdin-after-start', suppressOscColorQueryReplies: true }
+  jcode: { detectCmd: 'jcode', launchCmd: 'jcode', expectedProcess: 'jcode', promptInjectionMode: 'stdin-after-start', suppressOscColorQueryReplies: true },
+  // Bare `reasonix` opens its interactive TUI; `-p`/`run` are headless one-shots.
+  // prettier-ignore
+  reasonix: { detectCmd: 'reasonix', promptInjectionMode: 'stdin-after-start' }
 }
 
 export const TUI_AGENT_CONFIG: Record<TuiAgent, TuiAgentConfig> = Object.fromEntries(

@@ -21,6 +21,7 @@ import { LanguagePackDiscoveryHost } from '../components/languages/LanguagePackD
 import { PluginInstallTrustDialogHost } from '../components/plugins/dialogs/PluginInstallTrustDialogHost'
 import { TelemetryFirstLaunchSurface } from '../components/onboarding/telemetry/TelemetryFirstLaunchSurface'
 import { ZoomOverlay } from './chrome/ZoomOverlay'
+import { HistorySwipeIndicator } from './chrome/HistorySwipeIndicator'
 import { MacosUpdateRequirementHost } from '../components/macos-update-requirement/MacosUpdateRequirementHost'
 import { shouldRenderPetOverlay } from '../components/pet/pet-overlay-visibility'
 import { useAppStore } from '../store/index'
@@ -163,11 +164,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
         </Suspense>
       ) : null}
       {statusBarVisible ? (
-        <Suspense
-          fallback={
-            <div className="h-6 min-h-[24px] shrink-0 border-t border-border bg-[var(--bg-titlebar,var(--card))]" />
-          }
-        >
+        <Suspense fallback={<div className="h-6 min-h-[24px] shrink-0 bg-shell-frame" />}>
           <OverlayBoundary
             boundaryId="overlay.status-bar"
             resetKey={activeView}
@@ -316,6 +313,9 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
       </OverlayBoundary>
       <OverlayBoundary boundaryId="overlay.zoom" resetKey={activeView}>
         <ZoomOverlay />
+      </OverlayBoundary>
+      <OverlayBoundary boundaryId="overlay.history-swipe" resetKey>
+        <HistorySwipeIndicator />
       </OverlayBoundary>
       <Suspense fallback={null}>
         {activeModal === 'delete-worktree' ? (

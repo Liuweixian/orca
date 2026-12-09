@@ -14,24 +14,24 @@ import {
 } from '../../../../shared/rpc-contract/agents-workflow-params'
 import { generateAgentsWorkflowDraft } from '../../../agents-workflow/workflow-generation-service'
 import { createAgentsWorkflowHostExecutionAdapter } from '../../../agents-workflow/workflow-host-execution-adapter'
-import { defineMethod } from '../core'
+import { defineMethod, notShared } from '../core'
 
 export const AGENTS_WORKFLOW_METHODS = [
   defineMethod({
     name: 'agentsWorkflow.list',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AgentsWorkflowList,
     handler: (_params, { runtime }) => ({ workflows: runtime.listAgentsWorkflows() })
   }),
   defineMethod({
     name: 'agentsWorkflow.show',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AgentsWorkflowId,
     handler: (params, { runtime }) => ({ workflow: runtime.showAgentsWorkflow(params.id) })
   }),
   defineMethod({
     name: 'agentsWorkflow.capabilities',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AgentsWorkflowCapabilities,
     handler: (_params, { runtime }) => ({
       agentChannels: runtime.listAgentsWorkflowAgentChannels()
@@ -39,7 +39,7 @@ export const AGENTS_WORKFLOW_METHODS = [
   }),
   defineMethod({
     name: 'agentsWorkflow.generate',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AgentsWorkflowGenerate,
     handler: async (params, { runtime }) => {
       // Why resolve first: the generator runs in this checkout, so an unknown id would fail late.
@@ -60,7 +60,7 @@ export const AGENTS_WORKFLOW_METHODS = [
   }),
   defineMethod({
     name: 'agentsWorkflow.create',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AgentsWorkflowCreate,
     handler: async (params, { runtime }) => ({
       workflow: await runtime.createAgentsWorkflow(params.workflow)
@@ -68,7 +68,7 @@ export const AGENTS_WORKFLOW_METHODS = [
   }),
   defineMethod({
     name: 'agentsWorkflow.update',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AgentsWorkflowUpdate,
     handler: async (params, { runtime }) => ({
       workflow: await runtime.updateAgentsWorkflow(
@@ -80,32 +80,32 @@ export const AGENTS_WORKFLOW_METHODS = [
   }),
   defineMethod({
     name: 'agentsWorkflow.delete',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AgentsWorkflowDelete,
     handler: (params, { runtime }) =>
       runtime.deleteAgentsWorkflow(params.id, params.expectedRevision)
   }),
   defineMethod({
     name: 'agentsWorkflow.runNow',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AgentsWorkflowRunNow,
     handler: (params, { runtime }) => runtime.runAgentsWorkflowNow(params)
   }),
   defineMethod({
     name: 'agentsWorkflow.cancelRun',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AgentsWorkflowCancelRun,
     handler: (params, { runtime }) => runtime.cancelAgentsWorkflowRun(params.runId)
   }),
   defineMethod({
     name: 'agentsWorkflow.runs',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AgentsWorkflowRuns,
     handler: (params, { runtime }) => runtime.listAgentsWorkflowRuns(params)
   }),
   defineMethod({
     name: 'agentsWorkflow.clearRuns',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AgentsWorkflowClearRuns,
     handler: async (params, { runtime }) => ({
       removed: await runtime.clearAgentsWorkflowRuns(params.workflowId)
@@ -113,7 +113,7 @@ export const AGENTS_WORKFLOW_METHODS = [
   }),
   defineMethod({
     name: 'agentsWorkflow.showRun',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AgentsWorkflowShowRun,
     handler: (params, { runtime }) => runtime.showAgentsWorkflowRun(params.runId)
   })

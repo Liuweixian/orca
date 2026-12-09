@@ -12,6 +12,11 @@ export function terminalLaunchFacts(result: TerminalLaunchResult): TerminalLaunc
     ...(result.launchConfig ? { launchConfig: result.launchConfig } : {}),
     ...(result.launchAgent ? { launchAgent: result.launchAgent } : {}),
     ...(result.launchToken ? { launchToken: result.launchToken } : {}),
-    ...(result.resumeProviderSession ? { resumeProviderSession: result.resumeProviderSession } : {})
+    ...(result.resumeProviderSession
+      ? { resumeProviderSession: result.resumeProviderSession }
+      : {}),
+    ...(result.antigravityAccountNotice
+      ? { antigravityAccountNotice: result.antigravityAccountNotice }
+      : {})
   }
 }

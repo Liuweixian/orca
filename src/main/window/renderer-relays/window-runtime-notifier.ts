@@ -8,7 +8,7 @@ import type { RuntimeMobileSessionTabMove } from '../../../shared/remote-runtime
 import type { TerminalTabCreateReply } from '../../../shared/workspace-layout/terminal-surfaces/terminal-reveal-identity'
 import type { RuntimeNotifier } from '../../runtime/client/events/runtime-notifier-contract'
 import { runWorktreeChangeInvalidators } from '../../ipc/worktrees/listing/worktree-change-invalidators'
-import { requestAgentLaunchTabPublishFromRenderer } from './agent-launch-tab-publish-relay'
+import { agentLaunchWindowNotices } from './agent-launch-tab-publish-relay'
 import { requestAgentPaneActivityFromRenderer } from './agent-pane-activity-relay'
 import { requestSessionTabCloseFromRenderer } from './session-tab-close-request-relay'
 import { requestTerminalPaneMoveFromRenderer } from './terminal-pane-move-request-relay'
@@ -48,6 +48,7 @@ export function createWindowRuntimeNotifier({
     mcpServersChanged: () => send('runtime:mcpServersChanged'),
     workspaceCleanupRunFinished: (run) => send('workspaceCleanup:runFinished', run),
     agentsWorkflowsChanged: (payload) => send('agentsWorkflows:changed', payload),
+    // Why return the send: the activation RPC reports whether the window actually took the request.
     activateWorktree: (
       repoId,
       worktreeId,
@@ -55,7 +56,7 @@ export function createWindowRuntimeNotifier({
       startup?: WorktreeStartupLaunch,
       defaultTabs?: CreateWorktreeResult['defaultTabs'],
       providesInitialSurface?: boolean
-    ) => {
+    ) =>
       send('ui:activateWorktree', {
         repoId,
         worktreeId,
@@ -63,8 +64,7 @@ export function createWindowRuntimeNotifier({
         ...(startup ? { startup } : {}),
         ...(defaultTabs ? { defaultTabs } : {}),
         ...(providesInitialSurface ? { providesInitialSurface } : {})
-      })
-    },
+      }),
     createTerminal: (worktreeId, opts) =>
       send('ui:createTerminal', {
         worktreeId,
@@ -152,10 +152,7 @@ export function createWindowRuntimeNotifier({
           reject(new Error('runtime_unavailable'))
         }
       }),
-    publishAgentLaunchTab: (request) =>
-      requestAgentLaunchTabPublishFromRenderer(mainWindow, request),
-    agentLaunchPaneVerdict: (event) => send('ui:agentLaunchPaneVerdict', event),
-    rememberLaunchRecipe: (recipe) => send('ui:launchRecipe', recipe),
+    ...agentLaunchWindowNotices(mainWindow, send),
     restartOffersChanged: () => send('agentStatus:restartOffersChanged', {}),
     resolveLegacyWorkerTerminalRecovery: (paneKey, resolution, ptyId) =>
       send('agentStatus:legacyWorkerTerminalRecovery', {
@@ -177,7 +174,7 @@ export function createWindowRuntimeNotifier({
         ...(opts.activate === false ? { activate: false } : {})
       })
     },
-    renameTerminal: (tabId, title, options) =>
+    renameTerminal: (tabId, title, _worktreeId, options) =>
       send('ui:renameTerminal', { tabId, title, ...options }),
     setPaneTitle: (tabId, leafId, title) => send('ui:setPaneTitle', { tabId, leafId, title }),
     focusTerminal: (tabId, worktreeId, leafId) =>
@@ -220,7 +217,7 @@ export function createWindowRuntimeNotifier({
       }),
     closeTerminal: (tabId) => send('ui:closeTerminal', { kind: 'tab', tabId }),
     closeTerminalPane: (tabId, leafId) => send('ui:closeTerminal', { kind: 'pane', tabId, leafId }),
-    closeTerminalTab: (tabId, options) =>
+    closeTerminalTab: (tabId, _worktreeId, options) =>
       requestTerminalTabCloseFromRenderer(mainWindow, tabId, options),
     workspaceSleepChanged: (notice) => send('ui:workspaceSleep', notice),
     sleepingMailChanged: (change) => send('ui:sleepingMailChanged', change),

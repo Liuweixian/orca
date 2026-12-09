@@ -1,5 +1,6 @@
 import { getDeepSeekBuildTitleStatus } from './providers/dsb-terminal-title'
 import { qoderTitleStatus } from './providers/qoder-terminal-title'
+import { mcodeTitleStatus } from './providers/mcode-terminal-title'
 import { isJcodeIdentityTerminalTitle } from './providers/jcode-terminal-title'
 import { cursorTitleStatus } from './providers/cursor-terminal-title'
 import {
@@ -12,6 +13,7 @@ import {
   CLAUDE_IDLE,
   CODELY_WAITING,
   GEMINI_IDLE,
+  GEMINI_PERMISSION,
   GEMINI_WORKING,
   QUARTER_CIRCLE_SPINNER_RE,
   containsAgentSpinnerGlyph,
@@ -25,6 +27,7 @@ import {
   isClaudeManagementTitle,
   isPiAgentTitle,
   isPiTerminalTitle,
+  isGeminiTerminalTitle,
   leadingGeminiGlyphStatus,
   grokFrameTitleStatus,
   GROK_PERMISSION_TITLE,
@@ -49,12 +52,16 @@ export type AgentIdleStatus = Exclude<AgentStatus, 'working'>
 
 /** Explicit OSC 7501 activity outranks glyphs; classify titles only without a program report. */
 export function createAgentStatusTracker(
-  onBecameIdle: (title: string, status: AgentIdleStatus) => void,
+  onBecameIdle?: (
+    title: string,
+    meta: { status: AgentIdleStatus; staleWorkingTitleClear?: true }
+  ) => void,
   onBecameWorking?: () => void,
   onAgentExited?: () => void,
   initialTitle?: string
 ): {
-  handleTitle: (title: string) => void
+  /** `staleWorkingTitleClear`: the title came from the stale-working timer, so its idle edge is not a completion. */
+  handleTitle: (title: string, staleWorkingTitleClear?: true) => void
   handleProgramActivity: (activity: AgentStatus | null) => void
   /** Adopt replayed activity without edges, as replayed titles move no status. */
   seedProgramActivity: (activity: AgentStatus | null) => void
@@ -71,12 +78,15 @@ export function createAgentStatusTracker(
   let programActivity: AgentStatus | null = null
   let lastTitle = initialTitle ?? ''
 
-  function transition(newStatus: AgentStatus | null, title: string): void {
+  function transition(newStatus: AgentStatus | null, title: string, staleClear?: true): void {
     if (newStatus !== null) {
       restorableExitStatus = null
     }
     if (lastStatus === 'working' && newStatus !== null && newStatus !== 'working') {
-      onBecameIdle(title, newStatus)
+      onBecameIdle?.(
+        title,
+        staleClear ? { status: newStatus, staleWorkingTitleClear: true } : { status: newStatus }
+      )
     }
     if (lastStatus !== 'working' && newStatus === 'working') {
       onBecameWorking?.()
@@ -93,9 +103,9 @@ export function createAgentStatusTracker(
   }
 
   return {
-    handleTitle(title: string): void {
+    handleTitle(title: string, staleClear?: true): void {
       lastTitle = title
-      transition(programActivity ?? detectAgentStatusFromTitle(title), title)
+      transition(programActivity ?? detectAgentStatusFromTitle(title), title, staleClear)
     },
     handleProgramActivity(activity: AgentStatus | null): void {
       programActivity = activity
@@ -149,10 +159,14 @@ export function normalizeTerminalTitle(title: string): string {
     : title
 }
 
+const GEMINI_DISPLAY_LABEL = 'Gemini CLI'
 const QODER_DISPLAY_LABEL = 'Qoder CLI'
 const QODER_CN_DISPLAY_LABEL = 'Qoder CLI CN'
 const QODER_TITLE_GLYPHS = { working: GEMINI_WORKING, permission: '▲', idle: GEMINI_IDLE } as const
 const DESTRUCTIVE_TITLE_STAMPS: ReadonlySet<string> = new Set([
+  ...[GEMINI_WORKING, GEMINI_PERMISSION, GEMINI_IDLE].map(
+    (glyph) => `${glyph} ${GEMINI_DISPLAY_LABEL}`
+  ),
   ...Object.values(QODER_TITLE_GLYPHS).flatMap((glyph) =>
     [QODER_DISPLAY_LABEL, QODER_CN_DISPLAY_LABEL].map((label) => `${glyph} ${label}`)
   ),
@@ -177,6 +191,21 @@ function proposeTerminalTitle(title: string): string {
   }
   if (!title) {
     return title
+  }
+
+  // Pi/OMP explicit markers outrank Gemini glyphs embedded in free-form session/cwd labels.
+  if (!getPiStateTitleStatus(title) && isGeminiTerminalTitle(title)) {
+    const status = detectAgentStatusFromTitle(title)
+    if (status === 'permission') {
+      return `${GEMINI_PERMISSION} ${GEMINI_DISPLAY_LABEL}`
+    }
+    if (status === 'working') {
+      return `${GEMINI_WORKING} ${GEMINI_DISPLAY_LABEL}`
+    }
+    // Require a leading idle glyph before stamping Gemini rest state; a buried glyph is not readiness evidence.
+    if (status === 'idle' && leadingGeminiGlyphStatus(title) === 'idle') {
+      return `${GEMINI_IDLE} ${GEMINI_DISPLAY_LABEL}`
+    }
   }
 
   // Canonicalize Pi/OMP braille frames in place, including medial frames and multiplexer segments, retaining session/cwd (#16093, #8032).
@@ -206,21 +235,14 @@ function canonicalizeBrailleSpinnerFrame(title: string): string {
 
 // agy titles carry its conversation summary and its waits arrive only through hooks.
 function computeAgentStatusFromTitle(title: string): AgentStatus | null {
-  const buildStatus = getDeepSeekBuildTitleStatus(title)
-  if (buildStatus) {
-    return buildStatus
-  }
-  const qoderStatus = qoderTitleStatus(title)
-  if (qoderStatus) {
-    return qoderStatus
-  }
-  const cursorStatus = cursorTitleStatus(title)
-  if (cursorStatus) {
-    return cursorStatus
-  }
-  const grokStatus = grokFrameTitleStatus(title)
-  if (grokStatus) {
-    return grokStatus
+  const providerStatus =
+    getDeepSeekBuildTitleStatus(title) ??
+    qoderTitleStatus(title) ??
+    cursorTitleStatus(title) ??
+    mcodeTitleStatus(title) ??
+    grokFrameTitleStatus(title)
+  if (providerStatus) {
+    return providerStatus
   }
   if (!title || isClaudeManagementTitle(title)) {
     return null

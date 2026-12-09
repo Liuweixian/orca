@@ -2,6 +2,13 @@ export const AGENTS_WORKFLOW_REVISION_CONFLICT = 'agents_workflow_revision_confl
 export const AGENTS_WORKFLOW_RUN_CONFLICT = 'agents_workflow_run_conflict'
 export const AGENTS_WORKFLOW_DEFINITION_INVALID = 'agents_workflow_definition_invalid'
 
+/** Codes the RPC layer forwards untouched, so a caller sees the workflow's own failure. */
+export const AGENTS_WORKFLOW_PASSTHROUGH_CODES = [
+  AGENTS_WORKFLOW_REVISION_CONFLICT,
+  AGENTS_WORKFLOW_RUN_CONFLICT,
+  AGENTS_WORKFLOW_DEFINITION_INVALID
+] as const
+
 export type AgentsWorkflowDefinitionIssue = {
   severity: 'error' | 'warning'
   code: string

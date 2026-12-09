@@ -4,8 +4,10 @@ import type { ToolSnapshot } from './listener-event'
 import type { ExtractedPromptText } from './prompt-fields'
 import { extractClaudeToolFields } from './providers/claude/claude-tool-fields'
 import { extractCodexToolFields } from './providers/codex/codex-tool-fields'
+import { extractGeminiToolFields } from './providers/gemini/gemini-tool-fields'
 import { extractAntigravityToolFields } from './providers/antigravity/antigravity-tool-fields'
 import { extractCodelyToolFields } from './providers/codely/codely-tool-fields'
+import { ANTIGRAVITY_TUI_CONVERSATION_EVENT } from './providers/antigravity/antigravity-event-rules'
 import { extractAmpToolFields } from './providers/amp/amp-tool-fields'
 import { extractOpenCodeToolFields } from './providers/opencode-family/opencode-family-tool-fields'
 import { extractCursorToolFields } from './providers/cursor/cursor-tool-fields'
@@ -49,9 +51,10 @@ export function isNewTurnEvent(source: AgentHookSource, eventName: unknown): boo
       return eventName === 'SessionStart' || eventName === 'UserPromptSubmit'
     // Why: Codely is a Gemini CLI fork; BeforeAgent is its user-turn boundary.
     case 'codely':
+    case 'gemini':
       return eventName === 'BeforeAgent'
     case 'antigravity':
-      return eventName === 'PreInvocation'
+      return eventName === 'PreInvocation' || eventName === ANTIGRAVITY_TUI_CONVERSATION_EVENT
     case 'amp':
       return eventName === 'agent.start'
     case 'opencode':
@@ -113,6 +116,7 @@ export function isTurnEndEvent(source: AgentHookSource, eventName: unknown): boo
     case 'devin':
       return eventName === 'Stop'
     case 'codely':
+    case 'gemini':
       // Why: Codely is a Gemini CLI fork; AfterAgent is its turn-end event too.
       return eventName === 'AfterAgent'
     case 'amp':
@@ -234,6 +238,8 @@ export function extractToolFields(
       return extractCodexToolFields(eventName, hookPayload)
     case 'codely':
       return extractCodelyToolFields(eventName, hookPayload)
+    case 'gemini':
+      return extractGeminiToolFields(eventName, hookPayload)
     case 'antigravity':
       return extractAntigravityToolFields(eventName, hookPayload)
     case 'amp':

@@ -109,7 +109,7 @@ export const AGENTS_WORKFLOW_AGENT_CHANNEL_PLANS = {
   'qoder-cn': {
     // Why no transcript: ai-vault reads Qoder's `.qoder/projects` store only, and Qoder China's
     // own CLI is not known to write there.
-    channels: ['file', 'snapshot'],
+    channels: ['protocol', 'file', 'snapshot'],
     fileHandoff: true
   },
   antigravity: {
@@ -247,7 +247,21 @@ export const AGENTS_WORKFLOW_AGENT_CHANNEL_PLANS = {
     channels: ['file', 'snapshot'],
     fileHandoff: true
   },
+  gemini: {
+    channels: ['protocol', 'transcript', 'file', 'snapshot'],
+    transcriptSource: 'gemini',
+    fileHandoff: true
+  },
   dsh: {
+    channels: ['protocol', 'transcript', 'file', 'snapshot'],
+    transcriptSource: 'dsh',
+    fileHandoff: true
+  },
+  'minimax-code': {
+    channels: ['file', 'snapshot'],
+    fileHandoff: true
+  },
+  reasonix: {
     channels: ['file', 'snapshot'],
     fileHandoff: true
   },
@@ -311,12 +325,10 @@ export function agentsWorkflowEffectiveChannel(
 }
 
 /** Whether this plan may take a node's value through `channel`. */
-function agentsWorkflowPlanUsesChannel(
+const agentsWorkflowPlanUsesChannel = (
   plan: AgentsWorkflowAgentChannelPlan,
   channel: AgentsWorkflowAgentChannel
-): boolean {
-  return plan.channels.includes(channel)
-}
+): boolean => plan.channels.includes(channel)
 
 // Why derived: the pane's rest evidence already has one home (`tui-agent-rest-signal.ts`), and a
 // second hand-kept copy of it could only drift from the one the terminal lanes read.

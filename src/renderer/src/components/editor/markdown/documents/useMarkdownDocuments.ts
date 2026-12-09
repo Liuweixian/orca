@@ -305,7 +305,7 @@ export function useMarkdownDocuments(
       const resolution = resolveMarkdownDocLink(target, getMarkdownDocumentIndex(markdownDocuments))
       if (resolution.status === 'resolved') {
         void openMarkdownDocument(resolution.document, {
-          anchor: getMarkdownDocLinkAnchor(target)
+          anchor: getMarkdownDocLinkAnchor(resolution.heading)
         })
       }
     },
