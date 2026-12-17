@@ -24,7 +24,7 @@ export type ParsedRrule = {
   /** False when the rule omitted BYHOUR, so `byHour` is only the parser's default. */
   byHourDeclared: boolean
   byMinute: number
-  /** First part the scheduler drops; stored rules still run without it. */
+  /** First part new input refuses: one the scheduler drops, or a time not in decimal digits. Stored rules still run. */
   ignoredPart: string | null
 }
 
@@ -48,7 +48,7 @@ import { readRruleEntries } from './automation-schedule-rrule-parts'
 
 export { unsupportedRruleParts } from './automation-schedule-rrule-parts'
 
-const DAY_CODES = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'] as const
+const DAY_CODES: readonly string[] = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
 const WEEKDAY_CODES = ['MO', 'TU', 'WE', 'TH', 'FR'] as const
 const RRULE_PARTS_BY_FREQ = {
   HOURLY: ['FREQ', 'BYMINUTE'],
@@ -91,12 +91,13 @@ function parseRrule(rrule: string): ParsedRrule {
   if (!Number.isInteger(byMinute) || byMinute < 0 || byMinute > 59) {
     throw new Error('Invalid recurrence minute.')
   }
-  const byDay = (entries.get('BYDAY') ?? '').split(',').filter(Boolean)
-  if (
-    freq === 'WEEKLY' &&
-    (byDay.length === 0 ||
-      byDay.some((day) => !DAY_CODES.includes(day as (typeof DAY_CODES)[number])))
-  ) {
+  const byDayEntries = entries.get('BYDAY')?.split(',') ?? []
+  const byDay = byDayEntries.filter(Boolean)
+  // Stored rules still run on the remaining days, but new input must not silently drop a day.
+  if (byDayEntries.includes('')) {
+    ignoredPart ??= `BYDAY=${byDayEntries.join(',')}`
+  }
+  if (freq === 'WEEKLY' && (!byDay.length || byDay.some((day) => !DAY_CODES.includes(day)))) {
     throw new Error('Invalid recurrence day.')
   }
   return { kind: 'rrule', freq, byDay, byHour, byHourDeclared, byMinute, ignoredPart }
@@ -242,7 +243,7 @@ export function getAutomationScheduleInputError(
   return formatScheduleRefusal(schedule, label, ignoredPart, hints)
 }
 
-/** Accepts a schedule as new input, oversized-step (#15895), non-decimal cron number (#49684) and ignored-part (#45519) refusals included. */
+/** Accepts a schedule as new input, oversized-step (#15895), non-decimal number (#49684) and ignored-part (#45519) refusals included. */
 export function isValidAutomationSchedule(schedule: string): boolean {
   return getAutomationScheduleInputError(schedule) === null
 }
@@ -298,7 +299,7 @@ export function parseAutomationRrule(rrule: string): {
     throw new Error('Invalid recurrence day.')
   }
   const dayCode = rule.byDay[0]
-  const dayOfWeek = DAY_CODES.indexOf(dayCode as (typeof DAY_CODES)[number])
+  const dayOfWeek = DAY_CODES.indexOf(dayCode)
   if (dayOfWeek === -1) {
     throw new Error('Invalid recurrence day.')
   }

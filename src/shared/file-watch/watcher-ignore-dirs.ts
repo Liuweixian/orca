@@ -16,5 +16,7 @@ export const WATCHER_IGNORE_DIRS: string[] = [
   '.jj',
   // Why: workflow runs create and delete this scratch folder inside the worktree; watching it only
   // produced "root was deleted" churn when the run cleaned up after itself.
-  '.orca-workflow'
+  '.orca-workflow',
+  '.pytest_cache',
+  '.codegraph'
 ]

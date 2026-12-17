@@ -10,7 +10,10 @@ import {
 } from '../../../shared/automations/history/automation-run-failure-copy'
 import {
   isTurnDoneSince,
+  isTurnFinishedRow,
   judgeIdleAgentTurn,
+  turnDoneAt,
+  turnInterrupted,
   type AgentTurnStatusRow
 } from '../../runtime/agent-state-rules/agent-turn-idle-verdict'
 
@@ -69,7 +72,9 @@ export function judgeIdleRun(
   if (verdict.kind === 'failed') {
     return {
       kind: 'failed',
-      error: `Automation agent did not start; this host could not run its command (${verdict.missingCommandLine}).`
+      ...automationRunFailure('agentCommandMissing', {
+        missingCommandLine: verdict.missingCommandLine
+      })
     }
   }
   if (verdict.kind === 'completed' && verdict.interrupted) {
@@ -92,12 +97,12 @@ export function judgeHeldRunTurn(
   ).filter((row) => !row.providerSessionOnly)
   const done = rows.filter((row) => isTurnDoneSince(row, sentAt))
   if (
-    !rows.every((row) => row.state === 'done') ||
-    !done.some((row) => now - row.stateStartedAt >= heldForMs)
+    !rows.every(isTurnFinishedRow) ||
+    !done.some((row) => now - (turnDoneAt(row) ?? now) >= heldForMs)
   ) {
     return null
   }
-  return done.some((row) => row.interrupted === true)
+  return done.some(turnInterrupted)
     ? { kind: 'failed', ...automationRunFailure('agentInterrupted') }
     : { kind: 'completed' }
 }
@@ -125,11 +130,11 @@ export function runAgentTurn(
   const sentAt = run.dispatchedAt ?? runStartedAt
   const row = (paneKey ? evidence.getAgentStatusRowsForPane(paneKey) : [])
     .filter((entry) => isTurnDoneSince(entry, sentAt))
-    .toSorted((left, right) => right.stateStartedAt - left.stateStartedAt)[0]
+    .toSorted((left, right) => (turnDoneAt(right) ?? 0) - (turnDoneAt(left) ?? 0))[0]
   if (!paneKey || !row) {
     return null
   }
-  const interrupted = row.interrupted === true
+  const interrupted = turnInterrupted(row)
   const leadTurnKey = mainAgentDoneAt(row)
   const accepted =
     leadTurnKey === undefined ? undefined : evidence.getAcceptedReply(paneKey, leadTurnKey)

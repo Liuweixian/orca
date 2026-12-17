@@ -12,7 +12,7 @@ import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { RelayHost } from '../runtime/mobile-cloud-relay/relay-host-install'
 import type { DesktopPushService } from '../runtime/push/desktop-push-service'
 import type { StarNagService } from '../star-nag/service'
-import type { AutomationService } from '../automations/automation-service'
+import type { AutomationServiceHandle } from './deferred-automation-service'
 import type { AgentsWorkflowScheduler } from '../agents-workflow/agents-workflow-scheduler'
 import type { PluginService } from '../plugins/plugin-service'
 import type { PluginKillListService } from '../plugins/catalog/plugin-kill-list-service'
@@ -59,9 +59,19 @@ export class DesktopCore {
   uninstallHookStatusRepublish: (() => void) | null = null
   repoMaintenanceShutdown: Promise<void> = Promise.resolve()
   watcherShutdownDone = false
-  automations: AutomationService | null = null
+  automations: AutomationServiceHandle | null = null
   agentsWorkflowScheduler: AgentsWorkflowScheduler | null = null
   pluginService: PluginService | null = null
+  ensurePluginsInitialized:
+    | ((options?: {
+        activatedAtRuntime?: boolean
+        reconcileTeamPolicyImmediately?: boolean
+      }) => Promise<PluginService | null>)
+    | null = null
+  stopLazyPluginWatchers: (() => void) | null = null
+  pendingPluginInitialization: Promise<void> | null = null
+  pendingDisabledPluginAutomationPersistence: Promise<void> | null = null
+  onPluginsInitialized: (() => void) | null = null
   stopTeamPluginPolicy: (() => void) | null = null
   pluginKillListService: PluginKillListService | null = null
   pluginInstallStatsService: PluginInstallStatsService | null = null

@@ -1,4 +1,4 @@
-import { collectExplicitAgentTitleEvidence } from './agent-title-evidence'
+import { collectExplicitAgentTitleEvidence, observerFrameStart } from './agent-title-evidence'
 import { stripLeadingAgentTitleDecorationOrEmpty } from './agent-title-decoration'
 import { isMCodeTerminalTitle } from './providers/mcode-terminal-title'
 import { isQoderTerminalTitle } from './providers/qoder-terminal-title'
@@ -17,6 +17,7 @@ import { isDeepSeekBuildTerminalTitle } from './providers/dsb-terminal-title'
 export { isGeminiTerminalTitle } from './agent-title-core'
 import { isOpenCodeNativeTitle } from './providers/opencode-terminal-title'
 import {
+  PI_IDLE_COMPACTION_TITLE_RE,
   getPiCompatibleSyntheticAgentLabel,
   getPiCompatibleTitleBrand,
   isLegacyPiCompatibleTitle
@@ -42,6 +43,13 @@ export function containsBrailleSpinner(title: string): boolean {
 
 export function isPiAgentTitle(title: string): boolean {
   return isLegacyPiCompatibleTitle(title)
+}
+
+export function isPiMaintenance(title: string): boolean {
+  return (
+    title.includes(' ~ ') &&
+    PI_IDLE_COMPACTION_TITLE_RE.test(title.slice(observerFrameStart(title)))
+  )
 }
 
 /** Scope Claude-only prompt-cache timing to Claude title conventions. */

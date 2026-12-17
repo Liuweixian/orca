@@ -1,10 +1,15 @@
-import { translateMain } from '../i18n/main-i18n'
 import type { KeybindingActionId } from '../../shared/keybindings/types'
+import { translateMain } from '../i18n/main-i18n'
 import type { AppearanceMenuKey, AppearanceMenuState } from './register-app-menu'
+
+type ShortcutHintMenuItemFields = Pick<
+  Electron.MenuItemConstructorOptions,
+  'label' | 'accelerator' | 'registerAccelerator'
+>
 
 export type AppMenuAppearanceOptions = {
   appearance: AppearanceMenuState
-  shortcutLabel: (actionId: KeybindingActionId) => string
+  shortcutHint: (label: string, actionId: KeybindingActionId) => ShortcutHintMenuItemFields
   onToggleLeftSidebar: () => void
   onToggleRightSidebar: () => void
   onToggleAppearance: (key: AppearanceMenuKey) => void
@@ -27,18 +32,18 @@ export function createAppMenuAppearance(
     label: translateMain('menu.appearance', 'Appearance'),
     submenu: [
       {
-        // Why: display-only shortcut hint — not a real accelerator. Cmd/Ctrl+B
-        // is intercepted in createMainWindow.ts's before-input-event handler
-        // with a TipTap-bold carve-out for markdown editors. Binding the
-        // accelerator here would steal the chord before that carve-out can
-        // fire. Sidebar open/closed lives in the renderer store (non-persisted),
-        // so we forward a toggle request rather than mirroring state in main.
-        label: `${translateMain('menu.toggleLeftSidebar', 'Toggle Left Sidebar')}\t${options.shortcutLabel('sidebar.left.toggle')}`,
+        // Display hints only: native accelerators bypass markdown bold handling and renderer-owned sidebar state.
+        ...options.shortcutHint(
+          translateMain('menu.toggleLeftSidebar', 'Toggle Left Sidebar'),
+          'sidebar.left.toggle'
+        ),
         click: () => options.onToggleLeftSidebar()
       },
       {
-        // Why: display-only shortcut hint for the same reason as above.
-        label: `${translateMain('menu.toggleRightSidebar', 'Toggle Right Sidebar')}\t${options.shortcutLabel('sidebar.right.toggle')}`,
+        ...options.shortcutHint(
+          translateMain('menu.toggleRightSidebar', 'Toggle Right Sidebar'),
+          'sidebar.right.toggle'
+        ),
         click: () => options.onToggleRightSidebar()
       },
       {

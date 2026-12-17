@@ -1,14 +1,14 @@
-import { registerSleepingMailAvailability } from './renderer-relays/sleeping-mail-window-relay'
-
 import { ipcMain, type BrowserWindow } from 'electron'
-
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { registerRendererDocumentNavigation } from './security/renderer-document-navigation'
-import { createRuntimeRendererNotificationSender } from './renderer-relays/runtime-renderer-notification-sender'
-import { createWindowRuntimeNotifier } from './renderer-relays/window-runtime-notifier'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import type { AgentListVerdictUpdate } from '../../shared/agent-status/presentation/agent-list-status'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { addFanoutListener } from '../runtime/events/event-listener-fanout'
+import { registerSleepingMailAvailability } from './renderer-relays/sleeping-mail-window-relay'
+import {
+  clearProcessRuntimeNotifier,
+  ensureProcessRuntimeNotifier
+} from './runtime-notifier/process-runtime-notifier'
+import { getRuntimeTrackedWindowSet } from './runtime-tracked-windows'
+import { registerRendererDocumentNavigation } from './security/renderer-document-navigation'
 
 let runtimeNotifierTokenCounter = 0
 let activeRuntimeNotifierToken: number | null = null
@@ -19,25 +19,18 @@ export function registerRuntimeWindowLifecycle(
 ): void {
   const notifierToken = ++runtimeNotifierTokenCounter
   activeRuntimeNotifierToken = notifierToken
-  runtime.attachWindow(mainWindow.id)
-  const mainWebContents = mainWindow.webContents
-  const rendererNotifications = createRuntimeRendererNotificationSender({
-    isWindowDestroyed: () => mainWindow.isDestroyed(),
-    webContents: mainWebContents,
-    onFailure: (reason) => runtime.markGraphReloadFailed(mainWindow.id, reason)
+  const trackedWindows = getRuntimeTrackedWindowSet(runtime)
+  const main = trackedWindows.bindMainWindow(mainWindow, {
+    isActive: () => activeRuntimeNotifierToken === notifierToken,
+    onAllClosed: () => {
+      clearProcessRuntimeNotifier(runtime)
+      activeRuntimeNotifierToken = null
+    }
   })
-  const send = rendererNotifications.send
-  runtime.setNotifier(createWindowRuntimeNotifier({ mainWindow, mainWebContents, send }))
-  const detachClientNotices = runtime.onClientEvent(
-    (event) => {
-      if (event.type === 'linearLinkedIssueUpdated') {
-        send('linear:linkedIssueUpdated', event)
-      } else if (ORCA_SIDEBAR_INPUTS_IS_MAIN && event.type === 'sidebarInputsChanged') {
-        send('runtime:sidebarInputsChanged', event)
-      }
-    },
-    { consumesTerminalSideEffects: false }
-  )
+  ensureProcessRuntimeNotifier(runtime, trackedWindows)
+
+  const mainWebContents = mainWindow.webContents
+  const rendererNotifications = main.notifications
   // Only this window's live document speaks for the Agents list; a gone one leaves no verdicts behind.
   const releaseAgentListVerdicts = addFanoutListener(
     ipcMain,
@@ -71,16 +64,11 @@ export function registerRuntimeWindowLifecycle(
     runtime.setAgentListPublication(null)
   })
   mainWindow.on('closed', () => {
-    detachClientNotices()
     releaseAgentListVerdicts()
     releaseSleepingMailAvailability()
     runtime.setAgentListPublication(null)
     rendererNotifications.close()
     runtime.markGraphUnavailable(mainWindow.id)
-    if (activeRuntimeNotifierToken === notifierToken) {
-      // Clear window-capturing notifier closures during windowless gaps to release destroyed graphs.
-      runtime.setNotifier(null)
-      activeRuntimeNotifierToken = null
-    }
+    trackedWindows.removeMainWindow(mainWindow.id)
   })
 }
